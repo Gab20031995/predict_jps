@@ -1,15 +1,15 @@
-"""
-report.py
+"""report.py
 ---------
-Genera un reporte HTML autocontenido (un solo archivo, gráficos embebidos en
-base64) con:
+Genera un reporte HTML autocontenido rediseñado con TailwindCSS y Chart.js con:
   - Predicciones actuales por momento (Mañana / Media Tarde / Tarde)
-  - Métricas reales del modelo vs. el azar teórico (honestidad ante todo)
+  - Métricas reales del modelo vs. el azar teórico
   - Heatmap de correlación numérica
   - Heatmap de asociación categórica (Cramér's V)
   - Distribución del número ganador por día de la semana
   - Resultado del test estadístico (Kruskal-Wallis) por día de semana
+  - Sección de validación robusta (Walk-forward + Test de Permutación)
 """
+
 from __future__ import annotations
 
 import base64
@@ -19,6 +19,7 @@ import logging
 from datetime import datetime
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -36,8 +37,15 @@ def _fig_a_base64(fig) -> str:
     return base64.b64encode(buf.read()).decode("utf-8")
 
 
-def _grafico_heatmap(df_corr: pd.DataFrame, titulo: str, cmap: str = "RdBu_r") -> str:
-    fig, ax = plt.subplots(figsize=(max(6, len(df_corr.columns) * 0.6), max(5, len(df_corr.columns) * 0.5)))
+def _grafico_heatmap(
+    df_corr: pd.DataFrame, titulo: str, cmap: str = "RdBu_r"
+) -> str:
+    fig, ax = plt.subplots(
+        figsize=(
+            max(6, len(df_corr.columns) * 0.6),
+            max(5, len(df_corr.columns) * 0.5),
+        )
+    )
     im = ax.imshow(df_corr.values.astype(float), cmap=cmap, vmin=-1, vmax=1)
     ax.set_xticks(range(len(df_corr.columns)))
     ax.set_xticklabels(df_corr.columns, rotation=45, ha="right", fontsize=8)
@@ -47,30 +55,37 @@ def _grafico_heatmap(df_corr: pd.DataFrame, titulo: str, cmap: str = "RdBu_r") -
         for j in range(len(df_corr.columns)):
             val = df_corr.values[i, j]
             if pd.notna(val):
-                ax.text(j, i, f"{val:.2f}", ha="center", va="center", fontsize=6, color="black")
+                ax.text(
+                    j,
+                    i,
+                    f"{val:.2f}",
+                    ha="center",
+                    va="center",
+                    fontsize=6,
+                    color="black",
+                )
     ax.set_title(titulo, fontsize=11)
     fig.colorbar(im, ax=ax, shrink=0.8)
     fig.tight_layout()
     return _fig_a_base64(fig)
 
 
-def _grafico_barras_prediccion(pred: dict) -> str:
-    nums = [f"{d['numero']:02d}" for d in pred["top_numeros"]]
-    probs = [d["probabilidad"] * 100 for d in pred["top_numeros"]]
-    fig, ax = plt.subplots(figsize=(6, 3.5))
-    ax.bar(nums, probs, color="#2563eb")
-    ax.axhline(1.0, color="gray", linestyle="--", linewidth=1, label="Azar teórico (1%)")
-    ax.set_ylabel("Probabilidad estimada (%)")
-    ax.set_title(f"{pred['momento_label']} — {pred['fecha_estimada']} ~{pred['hora_aproximada']}")
-    ax.legend(fontsize=8)
-    fig.tight_layout()
-    return _fig_a_base64(fig)
-
-
 def _grafico_distribucion_dia_semana(resumen_por_dia: pd.DataFrame) -> str:
     fig, ax = plt.subplots(figsize=(7, 3.5))
-    ax.bar(resumen_por_dia.index, resumen_por_dia["mean"], yerr=resumen_por_dia["std"], color="#16a34a", capsize=4)
-    ax.axhline(49.5, color="gray", linestyle="--", linewidth=1, label="Promedio teórico uniforme (49.5)")
+    ax.bar(
+        resumen_por_dia.index,
+        resumen_por_dia["mean"],
+        yerr=resumen_por_dia["std"],
+        color="#16a34a",
+        capsize=4,
+    )
+    ax.axhline(
+        49.5,
+        color="gray",
+        linestyle="--",
+        linewidth=1,
+        label="Promedio teórico uniforme (49.5)",
+    )
     ax.set_ylabel("Número ganador promedio")
     ax.set_title("Promedio del número ganador por día de la semana")
     ax.legend(fontsize=8)
@@ -80,17 +95,38 @@ def _grafico_distribucion_dia_semana(resumen_por_dia: pd.DataFrame) -> str:
 
 
 def _grafico_permutacion(resumen_permutacion: dict) -> str:
-    momentos = [m for m in config.MOMENTOS if resumen_permutacion.get(m, {}).get("ok")]
-    reales = [resumen_permutacion[m]["accuracy_real_top5"] * 100 for m in momentos]
-    nulas = [resumen_permutacion[m]["accuracy_nula_media"] * 100 for m in momentos]
-    nulas_std = [resumen_permutacion[m]["accuracy_nula_std"] * 100 for m in momentos]
+    momentos = [
+        m for m in config.MOMENTOS if resumen_permutacion.get(m, {}).get("ok")
+    ]
+    reales = [
+        resumen_permutacion[m]["accuracy_real_top5"] * 100 for m in momentos
+    ]
+    nulas = [
+        resumen_permutacion[m]["accuracy_nula_media"] * 100 for m in momentos
+    ]
+    nulas_std = [
+        resumen_permutacion[m]["accuracy_nula_std"] * 100 for m in momentos
+    ]
     labels = [config.MOMENTO_LABEL[m] for m in momentos]
 
     x = range(len(momentos))
     fig, ax = plt.subplots(figsize=(6.5, 3.8))
-    ax.bar([i - 0.18 for i in x], reales, width=0.36, label="Accuracy real (Top-5)", color="#2563eb")
-    ax.bar([i + 0.18 for i in x], nulas, width=0.36, yerr=nulas_std, capsize=4,
-           label="Accuracy con etiquetas al azar (media ± std)", color="#9ca3af")
+    ax.bar(
+        [i - 0.18 for i in x],
+        reales,
+        width=0.36,
+        label="Accuracy real (Top-5)",
+        color="#2563eb",
+    )
+    ax.bar(
+        [i + 0.18 for i in x],
+        nulas,
+        width=0.36,
+        yerr=nulas_std,
+        capsize=4,
+        label="Accuracy con etiquetas al azar (media ± std)",
+        color="#9ca3af",
+    )
     ax.set_xticks(list(x))
     ax.set_xticklabels(labels)
     ax.set_ylabel("Top-5 accuracy (%)")
@@ -103,21 +139,37 @@ def _grafico_permutacion(resumen_permutacion: dict) -> str:
 def _grafico_walk_forward(df_wf: pd.DataFrame) -> str:
     fig, ax = plt.subplots(figsize=(7, 3.8))
     for momento, sub in df_wf.groupby("momento"):
-        ax.plot(sub["fold"], sub["top5_modelo"] * 100, marker="o", label=f"{config.MOMENTO_LABEL[momento]} (modelo)")
-        ax.plot(sub["fold"], sub["top5_baseline_frecuencia"] * 100, marker="x", linestyle="--",
-                label=f"{config.MOMENTO_LABEL[momento]} (baseline)")
-    ax.axhline(5.0, color="gray", linestyle=":", linewidth=1, label="Azar teórico (5%)")
+        ax.plot(
+            sub["fold"],
+            sub["top5_modelo"] * 100,
+            marker="o",
+            label=f"{config.MOMENTO_LABEL[momento]} (modelo)",
+        )
+        ax.plot(
+            sub["fold"],
+            sub["top5_baseline_frecuencia"] * 100,
+            marker="x",
+            linestyle="--",
+            label=f"{config.MOMENTO_LABEL[momento]} (baseline)",
+        )
+    ax.axhline(
+        5.0,
+        color="gray",
+        linestyle=":",
+        linewidth=1,
+        label="Azar teórico (5%)",
+    )
     ax.set_xlabel("Ventana (fold)")
     ax.set_ylabel("Top-5 accuracy (%)")
-    ax.set_title("Walk-forward: modelo vs. baseline de frecuencia por ventana temporal")
+    ax.set_title(
+        "Walk-forward: modelo vs. baseline de frecuencia por ventana temporal"
+    )
     ax.legend(fontsize=7, ncol=2)
     fig.tight_layout()
     return _fig_a_base64(fig)
 
 
-
 def _cargar_validacion_robusta() -> tuple:
-    """Carga los resultados de validation.py si ya se corrieron (opcional)."""
     df_wf = None
     resumen_perm = None
     wf_path = config.DATA_DIR / "validacion_walk_forward.csv"
@@ -140,30 +192,50 @@ def _cargar_metricas_modelos() -> dict:
     return metricas
 
 
-def _tabla_html(df: pd.DataFrame) -> str:
-    return df.to_html(classes="tabla", border=0)
+def _tabla_html_tailiwind(df: pd.DataFrame) -> str:
+    html = df.to_html(
+        classes="w-full text-xs text-left border-collapse", border=0
+    )
+    html = html.replace(
+        "<th>",
+        '<th class="bg-slate-800/80 text-slate-300 font-semibold px-3 py-2 border border-slate-700">',
+    )
+    html = html.replace(
+        "<td>", '<td class="px-3 py-2 border border-slate-800 text-slate-300">'
+    )
+    return f'<div class="overflow-x-auto my-2">{html}</div>'
 
 
-def generar_reporte(df_features: pd.DataFrame, predicciones: dict, resultados_correlacion: dict, n_sorteos_nuevos: int = 0) -> str:
+def generar_reporte(
+    df_features: pd.DataFrame,
+    predicciones: dict,
+    resultados_correlacion: dict,
+    n_sorteos_nuevos: int = 0,
+) -> str:
     metricas_modelos = _cargar_metricas_modelos()
 
-    graf_corr_num = _grafico_heatmap(resultados_correlacion["corr_num_pearson"], "Correlación numérica (Pearson)")
-    graf_corr_cat = _grafico_heatmap(
-        resultados_correlacion["corr_cat"].astype(float), "Asociación categórica (Cramér's V)", cmap="Blues"
+    graf_corr_num = _grafico_heatmap(
+        resultados_correlacion["corr_num_pearson"],
+        "Correlación numérica (Pearson)",
     )
-    graf_dow = _grafico_distribucion_dia_semana(resultados_correlacion["por_dia_semana"]["resumen_por_dia"])
-
-    graficos_prediccion = {m: _grafico_barras_prediccion(p) for m, p in predicciones.items()}
+    graf_corr_cat = _grafico_heatmap(
+        resultados_correlacion["corr_cat"].astype(float),
+        "Asociación categórica (Cramér's V)",
+        cmap="Blues",
+    )
+    graf_dow = _grafico_distribucion_dia_semana(
+        resultados_correlacion["por_dia_semana"]["resumen_por_dia"]
+    )
 
     kw = resultados_correlacion["por_dia_semana"]
     kw_p = kw["kruskal_wallis_p_value"]
-    kw_texto = (
-        f"H={kw['kruskal_wallis_h']:.3f}, p-value={kw_p:.4f}. "
-        + ("⚠️ p < 0.05: hay diferencia estadísticamente significativa entre días (revisar con cautela, puede ser ruido)."
-           if kw_p is not None and kw_p < 0.05
-           else "✅ p ≥ 0.05: NO hay evidencia de que el día de la semana influya en el número (comportamiento esperado de un sorteo aleatorio).")
+    kw_texto = f"H={kw['kruskal_wallis_h']:.3f}, p-value={kw_p:.4f}. " + (
+        "⚠️ p < 0.05: hay diferencia estadísticamente significativa entre días (revisar con cautela, puede ser ruido)."
+        if kw_p is not None and kw_p < 0.05
+        else "✅ p ≥ 0.05: NO hay evidencia de que el día de la semana influya en el número (comportamiento esperado de un sorteo aleatorio)."
     )
 
+    # Filas de tabla métricas
     filas_metricas = []
     for momento in config.MOMENTOS:
         m = metricas_modelos.get(momento)
@@ -171,149 +243,289 @@ def generar_reporte(df_features: pd.DataFrame, predicciones: dict, resultados_co
             continue
         supera = m.get("supera_azar_top5")
         filas_metricas.append(
-            f"<tr><td>{config.MOMENTO_LABEL[momento]}</td><td>{m['n_train']}</td><td>{m['n_test']}</td>"
-            f"<td>{(m.get('top1_accuracy') or 0)*100:.2f}%</td><td>{(m.get('top5_accuracy') or 0)*100:.2f}%</td>"
-            f"<td>{m['top5_azar_teorico']*100:.2f}%</td>"
-            f"<td>{'Sí ⚠️' if supera else 'No (esperado)'}</td></tr>"
+            f'<tr class="border-b border-slate-800"><td class="px-3 py-2.5 font-medium text-white">{config.MOMENTO_LABEL[momento]}</td>'
+            f'<td class="px-3 py-2.5">{m["n_train"]}</td><td class="px-3 py-2.5">{m["n_test"]}</td>'
+            f'<td class="px-3 py-2.5 font-semibold text-indigo-400">{(m.get("top1_accuracy") or 0)*100:.2f}%</td>'
+            f'<td class="px-3 py-2.5 font-semibold text-emerald-400">{(m.get("top5_accuracy") or 0)*100:.2f}%</td>'
+            f'<td class="px-3 py-2.5 text-slate-400">{m["top5_azar_teorico"]*100:.2f}%</td>'
+            f'<td class="px-3 py-2.5">{"<span class=\'px-2 py-0.5 rounded text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20\'>Sí ⚠️</span>" if supera else "<span class=\'px-2 py-0.5 rounded text-xs font-semibold bg-slate-800 text-slate-400\'>No (esperado)</span>"}</td></tr>'
         )
-    tabla_metricas = (
-        "<table class='tabla'><tr><th>Momento</th><th>Train</th><th>Test</th>"
-        "<th>Top-1 real</th><th>Top-5 real</th><th>Top-5 azar teórico</th><th>¿Supera azar?</th></tr>"
-        + "".join(filas_metricas) + "</table>"
-    )
 
-    secciones_prediccion = ""
+    tabla_metricas = f"""
+    <div class="overflow-x-auto bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+        <table class="w-full text-xs text-left">
+            <thead>
+                <tr class="border-b border-slate-700 text-slate-400 uppercase tracking-wider">
+                    <th class="px-3 py-2">Momento</th><th class="px-3 py-2">Train</th><th class="px-3 py-2">Test</th>
+                    <th class="px-3 py-2">Top-1 real</th><th class="px-3 py-2">Top-5 real</th><th class="px-3 py-2">Top-5 azar teórico</th><th class="px-3 py-2">¿Supera azar?</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-300">
+                {"".join(filas_metricas)}
+            </tbody>
+        </table>
+    </div>
+    """
+
+    # Construir tarjetas de predicción con Chart.js
+    cards_prediccion_js = []
     for momento in config.MOMENTOS:
         if momento not in predicciones:
             continue
         p = predicciones[momento]
-        tabla_top = "".join(
-            f"<tr><td>{i+1}</td><td>{d['numero']:02d}</td><td>{d['probabilidad']*100:.2f}%</td></tr>"
-            for i, d in enumerate(p["top_numeros"])
-        )
-        secciones_prediccion += f"""
-        <div class="card">
-          <h3>{p['momento_label']} — próximo sorteo estimado {p['fecha_estimada']} (~{p['hora_aproximada']})</h3>
-          <img src="data:image/png;base64,{graficos_prediccion[momento]}" />
-          <table class='tabla'><tr><th>#</th><th>Número</th><th>Probabilidad</th></tr>{tabla_top}</table>
-        </div>
-        """
+        top_10 = p["top_numeros"][:10]
+        top1 = top_10[0] if top_10 else {"numero": 0, "probabilidad": 0}
 
-    # --- Validación robusta (opcional: solo si ya se corrió `python validation.py`) ---
+        # Generar JSON de datos para Chart.js
+        chart_labels = [f"#{d['numero']:02d}" for d in top_10]
+        chart_values = [round(d["probabilidad"] * 100, 2) for d in top_10]
+
+        cards_prediccion_js.append(
+            f"""
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-4 hover:border-slate-700 transition">
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-lg border border-indigo-500/20">
+                        {p['momento_label']}
+                    </span>
+                    <span class="text-xs text-slate-400">{p['fecha_estimada']} ~{p['hora_aproximada']}</span>
+                </div>
+
+                <!-- Highlight Top 1 -->
+                <div class="bg-slate-950/60 rounded-xl p-4 border border-slate-800/80 mb-4 flex items-center justify-between">
+                    <div>
+                        <div class="text-xs text-slate-400 font-medium">Número con Mayor Probabilidad</div>
+                        <div class="text-3xl font-extrabold text-white mt-0.5">#{top1['numero']:02d}</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs text-slate-400">Estimación</div>
+                        <div class="text-lg font-bold text-emerald-400">{top1['probabilidad']*100:.2f}%</div>
+                    </div>
+                </div>
+
+                <!-- Canvas Chart.js -->
+                <div class="relative h-44 w-full">
+                    <canvas id="chart-{momento}"></canvas>
+                </div>
+            </div>
+            
+            <!-- Mini Tabla Top 5 -->
+            <div class="pt-2 border-t border-slate-800/80">
+                <div class="text-xs font-medium text-slate-400 mb-2">Top 5 Números Recomendados:</div>
+                <div class="grid grid-cols-5 gap-1.5 text-center">
+                    {"".join([f'<div class="bg-slate-950 p-1.5 rounded-lg border border-slate-800"><div class="text-xs font-bold text-white">#{d["numero"]:02d}</div><div class="text-[10px] text-indigo-400">{d["probabilidad"]*100:.1f}%</div></div>' for d in top_10[:5]])}
+                </div>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {{
+                const ctx = document.getElementById('chart-{momento}').getContext('2d');
+                new Chart(ctx, {{
+                    type: 'bar',
+                    data: {{
+                        labels: {json.dumps(chart_labels)},
+                        datasets: [{{
+                            label: 'Probabilidad (%)',
+                            data: {json.dumps(chart_values)},
+                            backgroundColor: 'rgba(99, 102, 241, 0.7)',
+                            borderColor: 'rgba(129, 140, 248, 1)',
+                            borderWidth: 1.5,
+                            borderRadius: 4
+                        }}]
+                    }},
+                    options: {{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {{
+                            legend: {{ display: false }},
+                            tooltip: {{
+                                callbacks: {{
+                                    label: function(context) {{ return ' Probabilidad: ' + context.raw + '%'; }}
+                                }}
+                            }}
+                        }},
+                        scales: {{
+                            x: {{ grid: {{ display: false }}, ticks: {{ color: '#94a3b8', font: {{ size: 9 }} }} }},
+                            y: {{ grid: {{ color: 'rgba(51, 65, 85, 0.4)' }}, ticks: {{ color: '#94a3b8', font: {{ size: 9 }} }}, beginAtZero: true }}
+                        }}
+                    }}
+                }});
+            }});
+        </script>
+        """
+        )
+
+    # --- Validación robusta ---
     df_wf, resumen_perm = _cargar_validacion_robusta()
     seccion_validacion = ""
     if df_wf is not None or resumen_perm is not None:
-        partes = ["<h2>🧪 Validación robusta: ¿hay señal real o es azar?</h2>",
-                   "<div class='disclaimer'>Estas dos pruebas son más estrictas que un solo split "
-                   "train/test: comparan el modelo contra un baseline de frecuencia en varias "
-                   "ventanas de tiempo, y contra un modelo entrenado con etiquetas completamente "
-                   "barajadas (para saber si el accuracy real es distinguible del puro azar).</div>"]
+        partes = [
+            '<h2 class="text-xl font-bold text-white mt-8 mb-2">🧪 Validación robusta: ¿hay señal real o es azar?</h2>',
+            '<div class="p-4 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 text-xs mb-4">Estas dos pruebas son más estrictas que un solo split train/test: comparan el modelo contra un baseline de frecuencia en varias ventanas de tiempo, y contra un modelo entrenado con etiquetas completamente barajadas.</div>',
+        ]
 
         if df_wf is not None and not df_wf.empty:
             graf_wf = _grafico_walk_forward(df_wf)
-            resumen_wf = (
-                df_wf.groupby("momento")
-                .agg(folds=("fold", "count"), veces_supera_baseline=("modelo_supera_baseline", "sum"),
-                     diff_promedio=("diferencia_modelo_menos_baseline", "mean"))
+            resumen_wf = df_wf.groupby("momento").agg(
+                folds=("fold", "count"),
+                veces_supera_baseline=("modelo_supera_baseline", "sum"),
+                diff_promedio=("diferencia_modelo_menos_baseline", "mean"),
             )
             partes.append(f"""
-            <div class="card">
-              <h3>Walk-forward validation (ventanas móviles)</h3>
-              <img src="data:image/png;base64,{graf_wf}" />
-              {_tabla_html(resumen_wf)}
-              {_tabla_html(df_wf)}
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4 mb-6">
+                <h3 class="text-sm font-semibold text-indigo-400">Walk-forward validation (ventanas móviles)</h3>
+                <div class="bg-white p-2 rounded-xl"><img src="data:image/png;base64,{graf_wf}" class="w-full h-auto" /></div>
+                {_tabla_html_tailiwind(resumen_wf)}
+                {_tabla_html_tailiwind(df_wf)}
             </div>
             """)
 
         if resumen_perm is not None:
             graf_perm = _grafico_permutacion(resumen_perm)
             filas_perm = "".join(
-                f"<tr><td>{config.MOMENTO_LABEL.get(m, m)}</td>"
-                f"<td>{r.get('accuracy_real_top5', 0)*100:.2f}%</td>"
-                f"<td>{r.get('accuracy_nula_media', 0)*100:.2f}%</td>"
-                f"<td>{r.get('p_value', 1):.4f}</td>"
-                f"<td>{'Sí ⚠️' if r.get('hay_evidencia_de_senal_real') else 'No (esperado)'}</td></tr>"
-                for m, r in resumen_perm.items() if r.get("ok")
+                f'<tr class="border-b border-slate-800"><td class="px-3 py-2">{config.MOMENTO_LABEL.get(m, m)}</td>'
+                f'<td class="px-3 py-2 font-semibold text-indigo-400">{r.get("accuracy_real_top5", 0)*100:.2f}%</td>'
+                f'<td class="px-3 py-2">{r.get("accuracy_nula_media", 0)*100:.2f}%</td>'
+                f'<td class="px-3 py-2">{r.get("p_value", 1):.4f}</td>'
+                f'<td class="px-3 py-2">{"<span class=\'text-amber-400 font-semibold\'>Sí ⚠️</span>" if r.get("hay_evidencia_de_senal_real") else "<span class=\'text-slate-400\'>No (esperado)</span>"}</td></tr>'
+                for m, r in resumen_perm.items()
+                if r.get("ok")
             )
-            tabla_perm = (
-                "<table class='tabla'><tr><th>Momento</th><th>Accuracy real (Top-5)</th>"
-                "<th>Accuracy con etiquetas al azar (media)</th><th>p-value</th>"
-                "<th>¿Evidencia de señal real?</th></tr>" + filas_perm + "</table>"
-            )
+            tabla_perm = f"""
+            <div class="overflow-x-auto my-2">
+                <table class="w-full text-xs text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-800/80 text-slate-300 font-semibold">
+                            <th class="px-3 py-2 border border-slate-700">Momento</th>
+                            <th class="px-3 py-2 border border-slate-700">Accuracy real (Top-5)</th>
+                            <th class="px-3 py-2 border border-slate-700">Accuracy etiquetas al azar (media)</th>
+                            <th class="px-3 py-2 border border-slate-700">p-value</th>
+                            <th class="px-3 py-2 border border-slate-700">¿Evidencia de señal real?</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-300">{filas_perm}</tbody>
+                </table>
+            </div>
+            """
             partes.append(f"""
-            <div class="card">
-              <h3>Test de permutación</h3>
-              <img src="data:image/png;base64,{graf_perm}" />
-              {tabla_perm}
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                <h3 class="text-sm font-semibold text-indigo-400">Test de permutación</h3>
+                <div class="bg-white p-2 rounded-xl"><img src="data:image/png;base64,{graf_perm}" class="w-full h-auto" /></div>
+                {tabla_perm}
             </div>
             """)
 
         seccion_validacion = "".join(partes)
     else:
-        seccion_validacion = (
-            "<h2>🧪 Validación robusta</h2>"
-            "<div class='disclaimer'>Todavía no se ha corrido <code>python validation.py</code>. "
-            "Ejecútalo para ver el walk-forward validation y el test de permutación en este reporte.</div>"
-        )
+        seccion_validacion = """
+        <div class="mt-8 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            <h2 class="text-lg font-bold text-white mb-2">🧪 Validación robusta</h2>
+            <p class="text-xs text-slate-400">Todavía no se ha corrido <code>python validation.py</code>. Ejecútalo cuando desees evaluar el walk-forward validation y el test de permutación en este reporte.</p>
+        </div>
+        """
 
-
-    html = f"""
-<!DOCTYPE html>
-<html lang="es">
+    # Layout HTML principal con TailwindCSS
+    html = f"""<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-950 text-slate-100">
 <head>
-<meta charset="utf-8" />
-<title>Reporte Nuevos Tiempos — MVP</title>
-<style>
-  body {{ font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:#f7f8fa; color:#1f2430; margin:0; padding:24px; }}
-  h1 {{ font-size: 1.6rem; }}
-  h2 {{ margin-top: 40px; border-bottom: 2px solid #e2e5ea; padding-bottom: 6px; }}
-  .disclaimer {{ background:#fff7ed; border:1px solid #fb923c; padding:14px 18px; border-radius:8px; margin:16px 0; font-size:0.92rem; }}
-  .grid {{ display:flex; flex-wrap:wrap; gap:20px; }}
-  .card {{ background:white; border-radius:10px; padding:16px; box-shadow:0 1px 4px rgba(0,0,0,0.08); flex:1; min-width:320px; }}
-  img {{ max-width:100%; height:auto; }}
-  table.tabla {{ border-collapse:collapse; width:100%; font-size:0.85rem; margin-top:8px; }}
-  table.tabla th, table.tabla td {{ border:1px solid #e2e5ea; padding:6px 10px; text-align:left; }}
-  table.tabla th {{ background:#f1f3f6; }}
-  .meta {{ color:#6b7280; font-size:0.85rem; }}
-</style>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reporte Nuevos Tiempos — MVP Predictivo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style> body {{ font-family: 'Inter', sans-serif; }} </style>
 </head>
-<body>
-  <h1>🎲 Reporte Nuevos Tiempos — MVP Predictivo</h1>
-  <p class="meta">Generado: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} | Sorteos en histórico: {len(df_features)} | Sorteos nuevos esta corrida: {n_sorteos_nuevos}</p>
+<body class="min-h-full flex flex-col bg-slate-950 text-slate-100 antialiased">
 
-  <div class="disclaimer">
-    <strong>⚠️ Lectura honesta de resultados:</strong> Nuevos Tiempos es un sorteo aleatorio.
-    Estadísticamente, el modelo NO debería predecir mejor que el azar (1% Top-1, 5% Top-5) de
-    forma sostenida. Este reporte muestra las métricas reales para que puedan verificarlo ustedes
-    mismos, en lugar de asumir que "el modelo funciona". Úsenlo como herramienta de análisis
-    exploratorio de datos, no como garantía de predicción.
-  </div>
+    <!-- Header Navigation -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-indigo-600/20 text-indigo-400 rounded-xl border border-indigo-500/30 text-xl">
+                    🎲
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-white tracking-tight">Nuevos Tiempos JPS</h1>
+                    <p class="text-xs text-slate-400">Dashboard Predictivo & Analytics</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    API Online
+                </span>
+            </div>
+        </div>
+    </header>
 
-  <h2>🔮 Predicciones actuales por sorteo</h2>
-  <div class="grid">
-    {secciones_prediccion}
-  </div>
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
-  <h2>📈 Desempeño real del modelo vs. azar teórico</h2>
-  {tabla_metricas}
+        <!-- Header Metadata -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-400 gap-2 border-b border-slate-800/80 pb-4">
+            <div>Generado: <span class="text-slate-200 font-medium">{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</span></div>
+            <div>Sorteos en histórico: <span class="text-slate-200 font-medium">{len(df_features)}</span> | Nuevos esta corrida: <span class="text-slate-200 font-medium">{n_sorteos_nuevos}</span></div>
+        </div>
 
-  <h2>🔗 Correlación de variables numéricas</h2>
-  <div class="card"><img src="data:image/png;base64,{graf_corr_num}" /></div>
+        <!-- Disclaimer Banner -->
+        <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-200/90 text-sm flex items-start gap-3">
+            <span class="text-xl">⚠️</span>
+            <div>
+                <strong class="font-semibold text-amber-300">Lectura honesta de resultados:</strong>
+                Nuevos Tiempos es un sorteo aleatorio. Estadísticamente, el modelo NO debería predecir mejor que el azar (1% Top-1, 5% Top-5) de forma sostenida. Este reporte muestra las métricas reales para que puedan verificarlo ustedes mismos. Úsenlo como herramienta de análisis exploratorio, no como garantía.
+            </div>
+        </div>
 
-  <h2>🔗 Asociación de variables categóricas (Cramér's V)</h2>
-  <div class="card"><img src="data:image/png;base64,{graf_corr_cat}" /></div>
+        <!-- Predicciones Actuales -->
+        <section>
+            <h2 class="text-xl font-bold text-white mb-4">🔮 Predicciones actuales por sorteo</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {"".join(cards_prediccion_js)}
+            </div>
+        </section>
 
-  <h2>📅 Correlación por día de la semana</h2>
-  <div class="card">
-    <img src="data:image/png;base64,{graf_dow}" />
-    <p><strong>Test Kruskal-Wallis:</strong> {kw_texto}</p>
-    {_tabla_html(resultados_correlacion['por_dia_semana']['resumen_por_dia'])}
-  </div>
+        <!-- Desempeño Real -->
+        <section>
+            <h2 class="text-xl font-bold text-white mb-4">📈 Desempeño real del modelo vs. azar teórico</h2>
+            {tabla_metricas}
+        </section>
 
-  <h2>🕐 Correlación con componentes de fecha/hora</h2>
-  <div class="card">{_tabla_html(resultados_correlacion['por_fecha'])}</div>
+        <!-- Correlaciones -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+                <h2 class="text-md font-bold text-white">🔗 Correlación de variables numéricas</h2>
+                <div class="bg-white p-2 rounded-xl flex justify-center"><img src="data:image/png;base64,{graf_corr_num}" class="max-w-full h-auto" /></div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+                <h2 class="text-md font-bold text-white">🔗 Asociación categórica (Cramér's V)</h2>
+                <div class="bg-white p-2 rounded-xl flex justify-center"><img src="data:image/png;base64,{graf_corr_cat}" class="max-w-full h-auto" /></div>
+            </div>
+        </section>
 
-  {seccion_validacion}
+        <!-- Día de la Semana -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+            <h2 class="text-xl font-bold text-white">📅 Correlación por día de la semana</h2>
+            <div class="bg-white p-2 rounded-xl flex justify-center"><img src="data:image/png;base64,{graf_dow}" class="max-w-full h-auto" /></div>
+            <p class="text-xs text-slate-300 bg-slate-950 p-3 rounded-xl border border-slate-800"><strong>Test Kruskal-Wallis:</strong> {kw_texto}</p>
+            {_tabla_html_tailiwind(resultados_correlacion['por_dia_semana']['resumen_por_dia'])}
+        </section>
+
+        <!-- Componentes de fecha/hora -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+            <h2 class="text-xl font-bold text-white">🕐 Correlación con componentes de fecha/hora</h2>
+            {_tabla_html_tailiwind(resultados_correlacion['por_fecha'])}
+        </section>
+
+        <!-- Validación Robusta -->
+        {seccion_validacion}
+
+    </main>
+
+    <footer class="border-t border-slate-800 bg-slate-900/50 py-6 text-center text-xs text-slate-500">
+        MVP Predictivo JPS — Desplegado en la nube con FastAPI & LightGBM
+    </footer>
 
 </body>
 </html>
