@@ -1,0 +1,11 @@
+{
+  "momento": "manana",
+  "n_train": 656,
+  "n_test": 137,
+  "fecha_entrenamiento": "2026-07-26T02:30:19",
+  "top1_accuracy": 0.029197080291970802,
+  "top5_accuracy": 0.08029197080291971,
+  "top1_azar_teorico": 0.01,
+  "top5_azar_teorico": 0.05,
+  "supera_azar_top5": true
+}

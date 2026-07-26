@@ -1,0 +1,38 @@
+{
+  "manana": {
+    "momento": "manana",
+    "ok": true,
+    "n_permutations": 200,
+    "accuracy_real_top5": 0.08029197080291971,
+    "accuracy_nula_media": 0.0655109489051095,
+    "accuracy_nula_std": 0.01773643775844845,
+    "accuracy_nula_percentil_95": 0.0948905109489051,
+    "p_value": 0.27860696517412936,
+    "hay_evidencia_de_senal_real": false,
+    "interpretacion": "p >= 0.05: el accuracy real es indistinguible de lo que se obtiene entrenando con etiquetas completamente al azar -> NO hay evidencia de señal real (comportamiento esperado en un sorteo aleatorio)."
+  },
+  "mediaTarde": {
+    "momento": "mediaTarde",
+    "ok": true,
+    "n_permutations": 200,
+    "accuracy_real_top5": 0.043795620437956206,
+    "accuracy_nula_media": 0.05248175182481752,
+    "accuracy_nula_std": 0.01864374183746837,
+    "accuracy_nula_percentil_95": 0.08065693430656921,
+    "p_value": 0.7810945273631841,
+    "hay_evidencia_de_senal_real": false,
+    "interpretacion": "p >= 0.05: el accuracy real es indistinguible de lo que se obtiene entrenando con etiquetas completamente al azar -> NO hay evidencia de señal real (comportamiento esperado en un sorteo aleatorio)."
+  },
+  "tarde": {
+    "momento": "tarde",
+    "ok": true,
+    "n_permutations": 200,
+    "accuracy_real_top5": 0.0661764705882353,
+    "accuracy_nula_media": 0.043014705882352934,
+    "accuracy_nula_std": 0.01603801037587297,
+    "accuracy_nula_percentil_95": 0.07352941176470588,
+    "p_value": 0.13930348258706468,
+    "hay_evidencia_de_senal_real": false,
+    "interpretacion": "p >= 0.05: el accuracy real es indistinguible de lo que se obtiene entrenando con etiquetas completamente al azar -> NO hay evidencia de señal real (comportamiento esperado en un sorteo aleatorio)."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "momento": "tarde",
+  "n_train": 653,
+  "n_test": 136,
+  "fecha_entrenamiento": "2026-07-26T02:30:20",
+  "top1_accuracy": 0.022058823529411766,
+  "top5_accuracy": 0.051470588235294115,
+  "top1_azar_teorico": 0.01,
+  "top5_azar_teorico": 0.05,
+  "supera_azar_top5": false
+}

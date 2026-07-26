@@ -1,0 +1,116 @@
+{
+  "kruskal_wallis_dia_semana": {
+    "h_stat": 6.406927910675573,
+    "p_value": 0.379181274613269,
+    "interpretacion": "p < 0.05 sugeriría que el día de la semana SÍ influye en el número. p >= 0.05 (lo esperado en un sorteo justo) indica que NO hay evidencia de que el día de la semana influya."
+  },
+  "top5_numeros_por_dia": {
+    "Lunes": {
+      "4": 10,
+      "91": 10,
+      "22": 9,
+      "2": 8,
+      "11": 8
+    },
+    "Martes": {
+      "30": 8,
+      "26": 8,
+      "14": 7,
+      "79": 7,
+      "97": 7
+    },
+    "Miércoles": {
+      "20": 10,
+      "14": 9,
+      "29": 8,
+      "27": 8,
+      "9": 8
+    },
+    "Jueves": {
+      "72": 10,
+      "83": 10,
+      "1": 8,
+      "40": 8,
+      "21": 7
+    },
+    "Viernes": {
+      "88": 9,
+      "21": 7,
+      "40": 7,
+      "44": 7,
+      "35": 7
+    },
+    "Sábado": {
+      "13": 9,
+      "27": 9,
+      "14": 8,
+      "24": 8,
+      "42": 8
+    },
+    "Domingo": {
+      "60": 10,
+      "4": 8,
+      "69": 8,
+      "70": 8,
+      "66": 7
+    }
+  },
+  "cramers_v_categorica_vs_numero": [
+    {
+      "variable": "momento",
+      "cramers_v_vs_decena_numero_ganador": 0.06417979401095157
+    },
+    {
+      "variable": "es_domingo",
+      "cramers_v_vs_decena_numero_ganador": 0.06411836565397411
+    },
+    {
+      "variable": "es_fin_de_semana",
+      "cramers_v_vs_decena_numero_ganador": 0.0639738038203006
+    },
+    {
+      "variable": "color_bolita",
+      "cramers_v_vs_decena_numero_ganador": 0.0633259537506969
+    },
+    {
+      "variable": "descripcion_bolita",
+      "cramers_v_vs_decena_numero_ganador": 0.04918862290018718
+    },
+    {
+      "variable": "dia_semana_nombre",
+      "cramers_v_vs_decena_numero_ganador": 0.04822841010777204
+    }
+  ],
+  "correlacion_fecha_vs_numero": [
+    {
+      "componente_fecha": "dia_mes",
+      "pearson_vs_numero_ganador": -0.03064295288397984,
+      "spearman_vs_numero_ganador": -0.03061878146534341
+    },
+    {
+      "componente_fecha": "mes",
+      "pearson_vs_numero_ganador": -0.0007994383314728483,
+      "spearman_vs_numero_ganador": -0.002050142629147902
+    },
+    {
+      "componente_fecha": "anio",
+      "pearson_vs_numero_ganador": -0.017644471668998754,
+      "spearman_vs_numero_ganador": -0.018143939531259035
+    },
+    {
+      "componente_fecha": "hora",
+      "pearson_vs_numero_ganador": 0.008029399852571584,
+      "spearman_vs_numero_ganador": 0.0029168343073283642
+    },
+    {
+      "componente_fecha": "minuto",
+      "pearson_vs_numero_ganador": -0.026878012785893458,
+      "spearman_vs_numero_ganador": -0.028855354427181755
+    },
+    {
+      "componente_fecha": "day_of_week",
+      "pearson_vs_numero_ganador": 0.026899994623213668,
+      "spearman_vs_numero_ganador": 0.027120201440460148
+    }
+  ]
+}
