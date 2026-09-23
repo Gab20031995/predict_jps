@@ -1,7 +1,4 @@
 variable,cramers_v_vs_decena_numero_ganador
-momento,0.06417979401095157
-es_domingo,0.06411836565397411
-es_fin_de_semana,0.0639738038203006
-color_bolita,0.0633259537506969
-descripcion_bolita,0.04918862290018718
-dia_semana_nombre,0.04822841010777204
+momento,0.02977702884437109
+periodo_mes,0.014623131147058885
+dia_semana_nombre,0.0

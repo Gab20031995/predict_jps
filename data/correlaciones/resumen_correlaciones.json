@@ -1,116 +1,453 @@
 {
+  "cantidad_sorteos_analizados": 2930,
+  "cantidad_filas_candidatas": 293000,
   "kruskal_wallis_dia_semana": {
-    "h_stat": 6.406927910675573,
-    "p_value": 0.379181274613269,
-    "interpretacion": "p < 0.05 sugeriría que el día de la semana SÍ influye en el número. p >= 0.05 (lo esperado en un sorteo justo) indica que NO hay evidencia de que el día de la semana influya."
+    "h_stat": 7.382334346376833,
+    "p_value": 0.28693094925711826,
+    "interpretacion": "p >= 0.05: no existe evidencia estadística suficiente de que la distribución del número ganador cambie según el día de la semana."
+  },
+  "prueba_uniformidad_00_99": {
+    "chi2": 74.778156996587,
+    "p_value": 0.9669352601869241,
+    "n_sorteos": 2930,
+    "frecuencia_esperada_por_numero": 29.3,
+    "interpretacion": "p >= 0.05: no existe evidencia estadística suficiente para rechazar la distribución uniforme de los números."
   },
   "top5_numeros_por_dia": {
     "Lunes": {
-      "4": 10,
+      "4": 11,
       "91": 10,
       "22": 9,
-      "2": 8,
-      "11": 8
+      "12": 8,
+      "2": 8
     },
     "Martes": {
-      "30": 8,
+      "30": 10,
       "26": 8,
+      "46": 8,
       "14": 7,
-      "79": 7,
-      "97": 7
+      "79": 7
     },
     "Miércoles": {
       "20": 10,
       "14": 9,
+      "12": 9,
       "29": 8,
-      "27": 8,
-      "9": 8
+      "27": 8
     },
     "Jueves": {
+      "83": 11,
       "72": 10,
-      "83": 10,
       "1": 8,
       "40": 8,
-      "21": 7
+      "64": 8
     },
     "Viernes": {
-      "88": 9,
+      "88": 11,
+      "59": 8,
       "21": 7,
       "40": 7,
-      "44": 7,
-      "35": 7
+      "44": 7
     },
     "Sábado": {
       "13": 9,
       "27": 9,
+      "92": 8,
       "14": 8,
-      "24": 8,
-      "42": 8
+      "24": 8
     },
     "Domingo": {
       "60": 10,
-      "4": 8,
-      "69": 8,
-      "70": 8,
-      "66": 7
+      "77": 9,
+      "70": 9,
+      "50": 8,
+      "4": 8
+    }
+  },
+  "top_numeros_por_momento": {
+    "Mañana": {
+      "04": 21,
+      "27": 19,
+      "40": 17,
+      "09": 17,
+      "55": 16
+    },
+    "Media Tarde": {
+      "43": 18,
+      "40": 17,
+      "88": 17,
+      "92": 15,
+      "89": 15
+    },
+    "Tarde": {
+      "35": 17,
+      "76": 16,
+      "62": 15,
+      "01": 15,
+      "72": 15
     }
   },
   "cramers_v_categorica_vs_numero": [
     {
       "variable": "momento",
-      "cramers_v_vs_decena_numero_ganador": 0.06417979401095157
+      "cramers_v_vs_decena_numero_ganador": 0.02977702884437109
     },
     {
-      "variable": "es_domingo",
-      "cramers_v_vs_decena_numero_ganador": 0.06411836565397411
-    },
-    {
-      "variable": "es_fin_de_semana",
-      "cramers_v_vs_decena_numero_ganador": 0.0639738038203006
-    },
-    {
-      "variable": "color_bolita",
-      "cramers_v_vs_decena_numero_ganador": 0.0633259537506969
-    },
-    {
-      "variable": "descripcion_bolita",
-      "cramers_v_vs_decena_numero_ganador": 0.04918862290018718
+      "variable": "periodo_mes",
+      "cramers_v_vs_decena_numero_ganador": 0.014623131147058885
     },
     {
       "variable": "dia_semana_nombre",
-      "cramers_v_vs_decena_numero_ganador": 0.04822841010777204
+      "cramers_v_vs_decena_numero_ganador": 0.0
+    }
+  ],
+  "cramers_v_categorica_vs_target": [
+    {
+      "variable": "momento",
+      "cramers_v_vs_target": 0.0
+    },
+    {
+      "variable": "dia_semana_nombre",
+      "cramers_v_vs_target": 0.0
+    },
+    {
+      "variable": "periodo_mes",
+      "cramers_v_vs_target": 0.0
+    }
+  ],
+  "correlacion_features_vs_target": [
+    {
+      "variable": "apariciones_90d",
+      "pearson_vs_target": -0.004474354160397771,
+      "spearman_vs_target": -0.004224321582795013,
+      "p_value_punto_biserial": 0.015437636729144695,
+      "valor_absoluto_pearson": 0.004474354160397771
+    },
+    {
+      "variable": "tasa_dia_momento",
+      "pearson_vs_target": -0.003485747646116733,
+      "spearman_vs_target": -0.0018835135028218428,
+      "p_value_punto_biserial": 0.05918527180748235,
+      "valor_absoluto_pearson": 0.003485747646116733
+    },
+    {
+      "variable": "apariciones_60d",
+      "pearson_vs_target": -0.0032948451034177295,
+      "spearman_vs_target": -0.0032326130989917597,
+      "p_value_punto_biserial": 0.07450827093939545,
+      "valor_absoluto_pearson": 0.0032948451034177295
+    },
+    {
+      "variable": "tasa_momento",
+      "pearson_vs_target": -0.0031503601579724034,
+      "spearman_vs_target": -0.001977931256692371,
+      "p_value_punto_biserial": 0.08814401444913159,
+      "valor_absoluto_pearson": 0.0031503601579724034
+    },
+    {
+      "variable": "frecuencia_dia_momento",
+      "pearson_vs_target": -0.002862431373911971,
+      "spearman_vs_target": -0.002156593068641809,
+      "p_value_punto_biserial": 0.1212818408487714,
+      "valor_absoluto_pearson": 0.002862431373911971
+    },
+    {
+      "variable": "tasa_dia_semana",
+      "pearson_vs_target": -0.0026117382245898586,
+      "spearman_vs_target": -0.002793326145207762,
+      "p_value_punto_biserial": 0.15744514300987186,
+      "valor_absoluto_pearson": 0.0026117382245898586
+    },
+    {
+      "variable": "tasa_global",
+      "pearson_vs_target": -0.0023875997667900887,
+      "spearman_vs_target": -0.0026775122643341214,
+      "p_value_punto_biserial": 0.19622158740849277,
+      "valor_absoluto_pearson": 0.0023875997667900887
+    },
+    {
+      "variable": "apariciones_30d",
+      "pearson_vs_target": -0.0023825319615263965,
+      "spearman_vs_target": -0.002992066886936198,
+      "p_value_punto_biserial": 0.19717277793771285,
+      "valor_absoluto_pearson": 0.0023825319615263965
+    },
+    {
+      "variable": "apariciones_15d",
+      "pearson_vs_target": -0.002343064863488885,
+      "spearman_vs_target": -0.0012589756416455545,
+      "p_value_punto_biserial": 0.20469618263486422,
+      "valor_absoluto_pearson": 0.002343064863488885
+    },
+    {
+      "variable": "temperatura_15d",
+      "pearson_vs_target": -0.002284307350277512,
+      "spearman_vs_target": -0.001268042108023392,
+      "p_value_punto_biserial": 0.21628023239331187,
+      "valor_absoluto_pearson": 0.002284307350277512
+    },
+    {
+      "variable": "frecuencia_dia_semana",
+      "pearson_vs_target": -0.0021954758598675544,
+      "spearman_vs_target": -0.002312397537640779,
+      "p_value_punto_biserial": 0.23467746867385442,
+      "valor_absoluto_pearson": 0.0021954758598675544
+    },
+    {
+      "variable": "temperatura_30d",
+      "pearson_vs_target": -0.001672625507361848,
+      "spearman_vs_target": -0.0020424690138025094,
+      "p_value_punto_biserial": 0.36526401923325597,
+      "valor_absoluto_pearson": 0.001672625507361848
+    },
+    {
+      "variable": "suma_digitos_candidato",
+      "pearson_vs_target": -0.0015960063480746753,
+      "spearman_vs_target": -0.0017708007234483977,
+      "p_value_punto_biserial": 0.38763913920425197,
+      "valor_absoluto_pearson": 0.0015960063480746753
+    },
+    {
+      "variable": "es_par_candidato",
+      "pearson_vs_target": -0.0015092718044848268,
+      "spearman_vs_target": -0.0015092718044848238,
+      "p_value_punto_biserial": 0.4139525017552819,
+      "valor_absoluto_pearson": 0.0015092718044848268
+    },
+    {
+      "variable": "unidad_candidato",
+      "pearson_vs_target": -0.0014091908525054504,
+      "spearman_vs_target": -0.001409190852505447,
+      "p_value_punto_biserial": 0.44559179146437994,
+      "valor_absoluto_pearson": 0.0014091908525054504
+    },
+    {
+      "variable": "frecuencia_global",
+      "pearson_vs_target": -0.0013262912906618503,
+      "spearman_vs_target": -0.0010978188875587784,
+      "p_value_punto_biserial": 0.4728116977166019,
+      "valor_absoluto_pearson": 0.0013262912906618503
+    },
+    {
+      "variable": "frecuencia_momento",
+      "pearson_vs_target": -0.0011134619705379788,
+      "spearman_vs_target": -0.001445591762776113,
+      "p_value_punto_biserial": 0.5467024742966716,
+      "valor_absoluto_pearson": 0.0011134619705379788
+    },
+    {
+      "variable": "numero_candidato",
+      "pearson_vs_target": -0.0009839147200466295,
+      "spearman_vs_target": -0.0009839147200466248,
+      "p_value_punto_biserial": 0.5943203870032998,
+      "valor_absoluto_pearson": 0.0009839147200466295
+    },
+    {
+      "variable": "decena_candidato",
+      "pearson_vs_target": -0.0008479029705753044,
+      "spearman_vs_target": -0.0008479029705753114,
+      "p_value_punto_biserial": 0.6462603443457708,
+      "valor_absoluto_pearson": 0.0008479029705753044
+    },
+    {
+      "variable": "dias_desde_ultima_aparicion",
+      "pearson_vs_target": -0.000685732366545982,
+      "spearman_vs_target": 0.0022156349685619947,
+      "p_value_punto_biserial": 0.710502138341503,
+      "valor_absoluto_pearson": 0.000685732366545982
+    },
+    {
+      "variable": "sorteos_desde_ultima_aparicion",
+      "pearson_vs_target": -0.0006087999843565478,
+      "spearman_vs_target": 0.0022079992339131523,
+      "p_value_punto_biserial": 0.7417484293561162,
+      "valor_absoluto_pearson": 0.0006087999843565478
+    },
+    {
+      "variable": "apariciones_7d",
+      "pearson_vs_target": 0.0005389191174706226,
+      "spearman_vs_target": 0.0004196827078171317,
+      "p_value_punto_biserial": 0.7705061739537058,
+      "valor_absoluto_pearson": 0.0005389191174706226
+    },
+    {
+      "variable": "dias_desde_ultima_aparicion_momento",
+      "pearson_vs_target": 0.000530943355887354,
+      "spearman_vs_target": 0.0003566760755972019,
+      "p_value_punto_biserial": 0.7738093976101801,
+      "valor_absoluto_pearson": 0.000530943355887354
+    },
+    {
+      "variable": "temperatura_7d",
+      "pearson_vs_target": -0.00024206588684362007,
+      "spearman_vs_target": 0.0002936459525091236,
+      "p_value_punto_biserial": 0.895752813283232,
+      "valor_absoluto_pearson": 0.00024206588684362007
+    },
+    {
+      "variable": "cos_day_of_week",
+      "pearson_vs_target": 9.999780410434118e-17,
+      "spearman_vs_target": 0.0,
+      "p_value_punto_biserial": 1.0,
+      "valor_absoluto_pearson": 9.999780410434118e-17
+    },
+    {
+      "variable": "hora",
+      "pearson_vs_target": -9.034313132656698e-17,
+      "spearman_vs_target": 0.0,
+      "p_value_punto_biserial": 0.9999999999999198,
+      "valor_absoluto_pearson": 9.034313132656698e-17
+    },
+    {
+      "variable": "es_fin_de_semana",
+      "pearson_vs_target": 7.487380403660971e-17,
+      "spearman_vs_target": 0.0,
+      "p_value_punto_biserial": 0.9999999999997445,
+      "valor_absoluto_pearson": 7.487380403660971e-17
+    },
+    {
+      "variable": "es_inicio_mes",
+      "pearson_vs_target": -6.144188932909141e-17,
+      "spearman_vs_target": 0.0,
+      "p_value_punto_biserial": 1.0,
+      "valor_absoluto_pearson": 6.144188932909141e-17
+    },
+    {
+      "variable": "es_fin_mes",
+      "pearson_vs_target": -6.097968285472945e-17,
+      "spearman_vs_target": 0.0,
+      "p_value_punto_biserial": 1.0,
+      "valor_absoluto_pearson": 6.097968285472945e-17
+    },
+    {
+      "variable": "momento_code",
+      "pearson_vs_target": 5.86855411349769e-17,
+      "spearman_vs_target": 0.0,
+      "p_value_punto_biserial": 0.9999999999999198,
+      "valor_absoluto_pearson": 5.86855411349769e-17
+    },
+    {
+      "variable": "anio",
+      "pearson_vs_target": -2.4905014709390738e-17,
+      "spearman_vs_target": 0.0,
+      "p_value_punto_biserial": 1.0,
+      "valor_absoluto_pearson": 2.4905014709390738e-17
+    },
+    {
+      "variable": "cos_month",
+      "pearson_vs_target": 1.8346650137119785e-17,
+      "spearman_vs_target": 0.0,
+      "p_value_punto_biserial": 1.0,
+      "valor_absoluto_pearson": 1.8346650137119785e-17
+    },
+    {
+      "variable": "es_domingo",
+      "pearson_vs_target": -1.7515943711311077e-17,
+      "spearman_vs_target": 0.0,
+      "p_value_punto_biserial": 0.9999999999999198,
+      "valor_absoluto_pearson": 1.7515943711311077e-17
+    },
+    {
+      "variable": "dia_mes",
+      "pearson_vs_target": -1.7020035246868437e-17,
+      "spearman_vs_target": 0.0,
+      "p_value_punto_biserial": 1.0,
+      "valor_absoluto_pearson": 1.7020035246868437e-17
+    },
+    {
+      "variable": "day_of_week",
+      "pearson_vs_target": 1.5747888890483587e-17,
+      "spearman_vs_target": 0.0,
+      "p_value_punto_biserial": 1.0,
+      "valor_absoluto_pearson": 1.5747888890483587e-17
+    },
+    {
+      "variable": "sin_day_of_week",
+      "pearson_vs_target": -1.2689434125988038e-17,
+      "spearman_vs_target": 0.0,
+      "p_value_punto_biserial": 1.0,
+      "valor_absoluto_pearson": 1.2689434125988038e-17
+    },
+    {
+      "variable": "mes",
+      "pearson_vs_target": 1.2684542300966393e-17,
+      "spearman_vs_target": 0.0,
+      "p_value_punto_biserial": 0.9999999999999198,
+      "valor_absoluto_pearson": 1.2684542300966393e-17
+    },
+    {
+      "variable": "cos_day_of_year",
+      "pearson_vs_target": 6.489517560336281e-18,
+      "spearman_vs_target": 0.0,
+      "p_value_punto_biserial": 1.0,
+      "valor_absoluto_pearson": 6.489517560336281e-18
+    },
+    {
+      "variable": "sin_month",
+      "pearson_vs_target": -6.1319366380973495e-18,
+      "spearman_vs_target": 0.0,
+      "p_value_punto_biserial": 1.0,
+      "valor_absoluto_pearson": 6.1319366380973495e-18
+    },
+    {
+      "variable": "es_quincena",
+      "pearson_vs_target": -5.801486613345891e-18,
+      "spearman_vs_target": 0.0,
+      "p_value_punto_biserial": 1.0,
+      "valor_absoluto_pearson": 5.801486613345891e-18
+    },
+    {
+      "variable": "dia_anio",
+      "pearson_vs_target": -6.17648935173465e-19,
+      "spearman_vs_target": 0.0,
+      "p_value_punto_biserial": 1.0,
+      "valor_absoluto_pearson": 6.17648935173465e-19
+    },
+    {
+      "variable": "sin_day_of_year",
+      "pearson_vs_target": 5.844370345275846e-19,
+      "spearman_vs_target": 0.0,
+      "p_value_punto_biserial": 1.0,
+      "valor_absoluto_pearson": 5.844370345275846e-19
+    },
+    {
+      "variable": "minuto",
+      "pearson_vs_target": -5.2976972742468546e-20,
+      "spearman_vs_target": 0.0,
+      "p_value_punto_biserial": 0.9999999999999198,
+      "valor_absoluto_pearson": 5.2976972742468546e-20
     }
   ],
   "correlacion_fecha_vs_numero": [
     {
       "componente_fecha": "dia_mes",
-      "pearson_vs_numero_ganador": -0.03064295288397984,
-      "spearman_vs_numero_ganador": -0.03061878146534341
+      "pearson_vs_numero_ganador": -0.03353901515228432,
+      "spearman_vs_numero_ganador": -0.03338689360123388
     },
     {
       "componente_fecha": "mes",
-      "pearson_vs_numero_ganador": -0.0007994383314728483,
-      "spearman_vs_numero_ganador": -0.002050142629147902
+      "pearson_vs_numero_ganador": 0.0005330844076207091,
+      "spearman_vs_numero_ganador": -0.0010691132778120338
     },
     {
       "componente_fecha": "anio",
-      "pearson_vs_numero_ganador": -0.017644471668998754,
-      "spearman_vs_numero_ganador": -0.018143939531259035
+      "pearson_vs_numero_ganador": -0.014393953522704412,
+      "spearman_vs_numero_ganador": -0.014766802273981906
     },
     {
       "componente_fecha": "hora",
-      "pearson_vs_numero_ganador": 0.008029399852571584,
-      "spearman_vs_numero_ganador": 0.0029168343073283642
+      "pearson_vs_numero_ganador": 0.0032943002609086857,
+      "spearman_vs_numero_ganador": -0.0012089180708559871
     },
     {
       "componente_fecha": "minuto",
-      "pearson_vs_numero_ganador": -0.026878012785893458,
-      "spearman_vs_numero_ganador": -0.028855354427181755
+      "pearson_vs_numero_ganador": -0.026221660911006493,
+      "spearman_vs_numero_ganador": -0.026200332446967536
     },
     {
       "componente_fecha": "day_of_week",
-      "pearson_vs_numero_ganador": 0.026899994623213668,
-      "spearman_vs_numero_ganador": 0.027120201440460148
+      "pearson_vs_numero_ganador": 0.018482311758390577,
+      "spearman_vs_numero_ganador": 0.018542473183465434
     }
   ]
 }
